@@ -29,6 +29,12 @@ spec:
       ports:
         - {protocol: TCP, port: 25565}
         - {protocol: TCP, port: 8081}
+    # runtime 同士の Resource Pack peer（TCP/8082）。標準 NetworkPolicy は加算され、base の
+    # allow-same-namespace が同一 namespace 内を許可するため、この追加による機能上の変化はない。
+    - from:
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: lepinoid-runtime-pool}
+      ports: [{protocol: TCP, port: 8082}]
     # dev 限定の MCP（8083）はエージェント Pod だけ。ラベルは仮値（段階 2 の D2 で変わったらここと
     # lepinoid-pool-runtime-mcp-deny を合わせる）。
     # ただし標準の NetworkPolicy の許可は加算されるので、この規則だけでは絞れない（クラスタ側の base の
@@ -40,6 +46,11 @@ spec:
       ports:
         - {protocol: TCP, port: 8083}
   egress:
+    # ingress と同じ理由で、base の allow-same-namespace により機能上の変化はない。
+    - to:
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: lepinoid-runtime-pool}
+      ports: [{protocol: TCP, port: 8082}]
     - to:
         - podSelector:
             matchLabels: {app: lepinoid-runtime-db}
