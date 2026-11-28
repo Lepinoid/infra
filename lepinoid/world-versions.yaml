@@ -3,8 +3,8 @@ kind: ConfigMap
 metadata:
   name: lepinoid-runtime-worlds
 data:
-  digest: "sha256:04df9ccf640d245c85fb3dde28c73765e3bc7c9f8162f38bbdc428ad09877d26"
-  version: "2026.11.26-72cd6"
-  gitCommitSha: "72cd62595faac444b1f30c747abf7d66e3317c2b"
-  pool-fingerprint: "97893cf9ccf5981884bb8985420fcb26730bf2d96ea7097ae84546fce111f383"
-  importerSha: "4b8e8272128762bb95292078c9668106ebfda726"
+  digest: "sha256:f091c470d2892bafb597fbd6aac4481464692d2f53b87c359a4e4a2498d53afd"
+  version: "2026.11.29-80a69"
+  gitCommitSha: "80a697936b37b8fbd904c807504da533032db8a5"
+  pool-fingerprint: "e1a299b70c93996a1143fab40813450108fe0f56012f51aecd540756747187df"
+  importerSha: "747324d613ee516e12352b39d8b58de0bfbec086"
