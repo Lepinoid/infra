@@ -23,5 +23,6 @@ metadata:
 spec:
   selector:
     app.kubernetes.io/name: lepinoid-runtime-pool
+    statefulset.kubernetes.io/pod-name: lepinoid-runtime-pool-1
   ports:
     - {name: http, port: 8082, targetPort: resourcepack}
