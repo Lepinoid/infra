@@ -90,7 +90,7 @@ cat >> "$tmp/repo/lepinoid/deployment.yaml" <<'EOF'
       containers:
         - image: ghcr.io/lepinoid/lepinoid:old-runtime
           env:
-            - {name: LEPINOID_RESOURCE_PACK_URL, value: "https://pack-dev.lepinoid.net/resourcepack.zip?runtime=old-runtime"}
+            - {name: LEPINOID_RESOURCE_PACK_BASE_URL, value: "https://pack-dev.lepinoid.net"}
 EOF
 cat >> "$tmp/repo/lepinoid/velocity.yaml" <<'EOF'
       containers:
@@ -102,7 +102,26 @@ cmp "$tmp/runtime.yaml" "$tmp/repo/lepinoid/world-versions.yaml"
 grep -qxF "        lepinoid.dev/world-bundle-digest: \"$digest\"" "$tmp/repo/lepinoid/velocity.yaml"
 test "$(grep -c "image: ghcr.io/lepinoid/lepinoid:${runtime_sha:0:7}$" "$tmp/repo/lepinoid/deployment.yaml")" -eq 2
 grep -q 'image: ghcr.io/lepinoid/plugin-updater:keep' "$tmp/repo/lepinoid/deployment.yaml"
-grep -qxF "            - {name: LEPINOID_RESOURCE_PACK_URL, value: \"https://pack-dev.lepinoid.net/resourcepack.zip?runtime=${runtime_sha:0:7}\"}" "$tmp/repo/lepinoid/deployment.yaml"
+# required pack distribution: the base URL survives an image/world update unchanged, and the legacy optional URL never reappears
+grep -qxF '            - {name: LEPINOID_RESOURCE_PACK_BASE_URL, value: "https://pack-dev.lepinoid.net"}' "$tmp/repo/lepinoid/deployment.yaml"
+test "$(grep -c 'LEPINOID_RESOURCE_PACK_BASE_URL' "$tmp/repo/lepinoid/deployment.yaml")" -eq 1
+test "$(grep -c 'LEPINOID_RESOURCE_PACK_URL' "$tmp/repo/lepinoid/deployment.yaml")" -eq 0
+if grep -q 'resourcepack[.]zip' "$tmp/repo/lepinoid/deployment.yaml"; then echo "legacy pack URL reappeared" >&2; exit 1; fi
+if grep -q 'runtime=' "$tmp/repo/lepinoid/deployment.yaml"; then echo "runtime query reappeared" >&2; exit 1; fi
+# a second update (another runtime version) still leaves the base URL byte-identical
+base_line_before=$(grep 'LEPINOID_RESOURCE_PACK_BASE_URL' "$tmp/repo/lepinoid/deployment.yaml")
+world_desired_update "$digest" "$version" "$sha" "$tmp/repo" "$fingerprint" 2222222222222222222222222222222222222222
+test "$(grep 'LEPINOID_RESOURCE_PACK_BASE_URL' "$tmp/repo/lepinoid/deployment.yaml")" = "$base_line_before"
+test "$(grep -c 'LEPINOID_RESOURCE_PACK_URL' "$tmp/repo/lepinoid/deployment.yaml")" -eq 0
+grep -q 'image: ghcr.io/lepinoid/lepinoid:2222222$' "$tmp/repo/lepinoid/deployment.yaml"
+# a world-only update (same runtime sha, different world digest) leaves it byte-identical as well
+digest2=sha256:fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210
+world_desired_update "$digest2" 2026.11.30-bbbbb "$sha" "$tmp/repo" "$fingerprint" 2222222222222222222222222222222222222222
+grep -qxF "        lepinoid.dev/world-bundle-digest: \"$digest2\"" "$tmp/repo/lepinoid/deployment.yaml"
+test "$(grep 'LEPINOID_RESOURCE_PACK_BASE_URL' "$tmp/repo/lepinoid/deployment.yaml")" = "$base_line_before"
+test "$(grep -c 'LEPINOID_RESOURCE_PACK_URL' "$tmp/repo/lepinoid/deployment.yaml")" -eq 0
+if grep -q 'resourcepack[.]zip\|runtime=' "$tmp/repo/lepinoid/deployment.yaml"; then echo "legacy pack URL reappeared" >&2; exit 1; fi
+world_desired_update "$digest" "$version" "$sha" "$tmp/repo" "$fingerprint" "$runtime_sha"
 grep -q "image: ghcr.io/lepinoid/lepinoid:${runtime_sha:0:7}-velocity$" "$tmp/repo/lepinoid/velocity.yaml"
 grep -qxF "  source-sha: \"$runtime_sha\"" "$tmp/repo/lepinoid/runtime-version.yaml"
 if command -v yq >/dev/null; then yq '.' "$tmp/deployment.yaml" >/dev/null; elif command -v python3 >/dev/null && python3 -c 'import yaml' 2>/dev/null; then python3 -c 'import yaml,sys; yaml.safe_load(open(sys.argv[1]))' "$tmp/deployment.yaml"; fi
