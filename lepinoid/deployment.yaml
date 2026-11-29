@@ -29,7 +29,7 @@ spec:
   template:
     metadata:
       annotations:
-        lepinoid.dev/world-bundle-digest: "sha256:6908212ec96bbf14b6d93f2e9976921d15891b94a0a45e06a77122bcff0e491d"
+        lepinoid.dev/world-bundle-digest: "sha256:653d1e0b4f746a8dc7a63d7aaec6f9a78ba861b24bcec28af1857b61a0c1b806"
       labels:
         app.kubernetes.io/name: lepinoid-runtime-pool
         lepinoid.net/pool: dev
@@ -80,7 +80,7 @@ spec:
             - {name: ghcr-pull-secret, mountPath: /var/run/ghcr, readOnly: true}
             - {name: world-sync-work, mountPath: /work}
         - name: select-presence-credentials
-          image: ghcr.io/lepinoid/lepinoid:e935ece
+          image: ghcr.io/lepinoid/lepinoid:b01c6fe
           imagePullPolicy: IfNotPresent
           command: [/bin/sh, /run/pool/select-credentials.sh]
           securityContext:
@@ -99,7 +99,7 @@ spec:
             - {name: selected-presence-credentials, mountPath: /run/presence}
       containers:
         - name: runtime
-          image: ghcr.io/lepinoid/lepinoid:e935ece
+          image: ghcr.io/lepinoid/lepinoid:b01c6fe
           imagePullPolicy: IfNotPresent
           command: [/bin/sh, /run/pool/runtime-entrypoint.sh]
           securityContext:
@@ -189,7 +189,7 @@ spec:
             - {name: LEPINOID_RESOURCE_PACK_HTTP_HOST, value: "0.0.0.0"}
             - {name: LEPINOID_RESOURCE_PACK_HTTP_PORT, value: "8082"}
             - {name: LEPINOID_RESOURCE_PACK_PEER_DOMAIN, value: lepinoid-runtime-pool}
-            - {name: LEPINOID_RESOURCE_PACK_URL, value: "https://pack-dev.lepinoid.net/resourcepack.zip?runtime=e935ece"}
+            - {name: LEPINOID_RESOURCE_PACK_URL, value: "https://pack-dev.lepinoid.net/resourcepack.zip?runtime=b01c6fe"}
           startupProbe:
             httpGet: {path: /readyz, port: management}
             periodSeconds: 5
