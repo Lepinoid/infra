@@ -48,7 +48,7 @@ spec:
             limits: {cpu: 500m, memory: 512Mi}
           env:
             - {name: JAVA_TOOL_OPTIONS, value: "-Xmx256m -XX:ActiveProcessorCount=1 -XX:+ExitOnOutOfMemoryError"}
-            - {name: LEPINOID_POOL_MIN_INSTANCES, value: "1"}
+            - {name: LEPINOID_POOL_MIN_INSTANCES, value: "2"}
             - {name: LEPINOID_POOL_MAX_INSTANCES, value: "3"}
             - {name: LEPINOID_POOL_CAPACITY, value: "8"}
             - {name: LEPINOID_K8S_STATEFULSET, value: lepinoid-runtime-pool}
