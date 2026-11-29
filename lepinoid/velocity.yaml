@@ -17,7 +17,7 @@ spec:
   template:
     metadata:
       annotations:
-        lepinoid.dev/world-bundle-digest: "sha256:653d1e0b4f746a8dc7a63d7aaec6f9a78ba861b24bcec28af1857b61a0c1b806"
+        lepinoid.dev/world-bundle-digest: "sha256:11ff517a42c0e8d4849f971c077a003102f75628057f26a6556e841fbe81049f"
       labels:
         app.kubernetes.io/name: lepinoid-pool-velocity
         lepinoid.net/pool: dev
@@ -36,7 +36,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: velocity
-          image: ghcr.io/lepinoid/lepinoid:b01c6fe-velocity
+          image: ghcr.io/lepinoid/lepinoid:1f46678-velocity
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
