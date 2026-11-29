@@ -114,6 +114,13 @@ world_desired_update "$digest" "$version" "$sha" "$tmp/repo" "$fingerprint" 2222
 test "$(grep 'LEPINOID_RESOURCE_PACK_BASE_URL' "$tmp/repo/lepinoid/deployment.yaml")" = "$base_line_before"
 test "$(grep -c 'LEPINOID_RESOURCE_PACK_URL' "$tmp/repo/lepinoid/deployment.yaml")" -eq 0
 grep -q 'image: ghcr.io/lepinoid/lepinoid:2222222$' "$tmp/repo/lepinoid/deployment.yaml"
+# a world-only update (same runtime sha, different world digest) leaves it byte-identical as well
+digest2=sha256:fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210
+world_desired_update "$digest2" 2026.11.30-bbbbb "$sha" "$tmp/repo" "$fingerprint" 2222222222222222222222222222222222222222
+grep -qxF "        lepinoid.dev/world-bundle-digest: \"$digest2\"" "$tmp/repo/lepinoid/deployment.yaml"
+test "$(grep 'LEPINOID_RESOURCE_PACK_BASE_URL' "$tmp/repo/lepinoid/deployment.yaml")" = "$base_line_before"
+test "$(grep -c 'LEPINOID_RESOURCE_PACK_URL' "$tmp/repo/lepinoid/deployment.yaml")" -eq 0
+if grep -q 'resourcepack[.]zip\|runtime=' "$tmp/repo/lepinoid/deployment.yaml"; then echo "legacy pack URL reappeared" >&2; exit 1; fi
 world_desired_update "$digest" "$version" "$sha" "$tmp/repo" "$fingerprint" "$runtime_sha"
 grep -q "image: ghcr.io/lepinoid/lepinoid:${runtime_sha:0:7}-velocity$" "$tmp/repo/lepinoid/velocity.yaml"
 grep -qxF "  source-sha: \"$runtime_sha\"" "$tmp/repo/lepinoid/runtime-version.yaml"
