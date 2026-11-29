@@ -189,7 +189,8 @@ spec:
             - {name: LEPINOID_RESOURCE_PACK_HTTP_HOST, value: "0.0.0.0"}
             - {name: LEPINOID_RESOURCE_PACK_HTTP_PORT, value: "8082"}
             - {name: LEPINOID_RESOURCE_PACK_PEER_DOMAIN, value: lepinoid-runtime-pool}
-            - {name: LEPINOID_RESOURCE_PACK_URL, value: "https://pack-dev.lepinoid.net/resourcepack.zip?runtime=21da7fb"}
+            # 必須 pack の公開 base URL。ファイル名・query は付けない。image・world の更新処理はこの値を書き換えない。
+            - {name: LEPINOID_RESOURCE_PACK_BASE_URL, value: "https://pack-dev.lepinoid.net"}
           startupProbe:
             httpGet: {path: /readyz, port: management}
             periodSeconds: 5

@@ -93,7 +93,7 @@ DB は `lepinoid-runtime-db` Service 経由の PostgreSQL 16 を使い、新規 
 
 転送・forwarding・制作 seed・各台の NATS 認証情報は `lepinoid/runtime-secrets.sops.yaml`、参加 UUID の認証は既存の `lepinoid/auth-secret.sops.yaml` と `Lepinoid/OperatorInfo` の `operators.yml` で管理する。制作 seed は DB と組で保持する。
 
-runtime が内蔵する resource pack を `lepinoid-resourcepack:8082` の `/resourcepack.zip` で配信する。Cloudflare Tunnel の `pack-dev.lepinoid.net` をこの Service へ向け、公開 URL `https://pack-dev.lepinoid.net/resourcepack.zip?runtime=<runtime SHA7>` をクライアントへ案内する。Cloudflare の旧版キャッシュを避けるため、release 更新時は image・world と同じ commit で URL の runtime 版も切り替える。
+runtime は `LEPINOID_RESOURCE_PACK_BASE_URL=https://pack-dev.lepinoid.net`（ファイル名・query なし）を指定し、内蔵する必須 pack の 3 role（COMMON・PHASE3・SKIN）を `/packs/v1/<pod>/<incarnation>/<releaseId>/<role>/<sha256>.zip` で配信する。参加する人は、この必須 pack を拒否すると dev に参加できない。pod を作り直す世代交代でも URL が一意になるため、Cloudflare の旧版キャッシュ対策に版 query は要らない。配信は `lepinoid-resourcepack:8082` の Service を `pack-dev.lepinoid.net`（Cloudflare Tunnel）の入口とし、各 runtime 同士は `LEPINOID_RESOURCE_PACK_PEER_DOMAIN`（`lepinoid-runtime-pool`）の headless Service 経由で互いの 8082 から取得する。image・world の更新処理（`ci/lib/world-desired-state.sh`）は base URL を書き換えない。旧 `LEPINOID_RESOURCE_PACK_URL`（`/resourcepack.zip?runtime=<SHA7>` の任意 pack）は使わない。この runtime は旧 env と `LEPINOID_RESOURCE_PACK_BASE_URL` の併記を起動時に拒否するため、手動で戻すときは必ず片方だけにする。移行前の構成（旧 `LEPINOID_RESOURCE_PACK_URL` の任意 pack）へ戻すときは、I2 の PR を revert し、そのうえで `LEPINOID_RESOURCE_PACK_URL` の `?runtime=` を、そのとき `lepinoid/deployment.yaml` の runtime image に書かれている版（SHA7）に合わせる。revert は旧 env を戻して `LEPINOID_RESOURCE_PACK_BASE_URL` を消す（併記すると起動しない）。image・world の更新を挟んだ後の revert では、戻した行の `?runtime=` が古い版のままになるため、この調整を省かない。旧 `/resourcepack.zip` の HTTP route は runtime 側の撤去までは残り、新設定では参照されない。
 
 ### 設定 DB (lepinoid_config)
 
