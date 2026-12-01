@@ -73,6 +73,10 @@ configMapGenerator:
     files:
       - lepinoid/runtime-entrypoint.sh
       - lepinoid/select-credentials.sh
+  # runtime の server 設定（LEPINOID_SERVER_CONFIG_PATH）。内容を変えると名前のハッシュが変わり、pool が rollout される。
+  - name: lepinoid-pool-server-config
+    files:
+      - server.json=lepinoid/server-config.json
   - name: lepinoid-pool-velocity
     files:
       - lepinoid/velocity.toml
