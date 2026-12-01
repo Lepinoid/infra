@@ -218,7 +218,9 @@ spec:
             - {name: selected-presence-credentials, mountPath: /run/presence, readOnly: true}
             - {name: crafting-key, mountPath: /run/crafting, readOnly: true}
             - {name: spawn-config, mountPath: /run/spawn-config, readOnly: true}
-            - {name: server-config, mountPath: /run/server-config, readOnly: true}
+            # subPath でファイル単体を mount する。ディレクトリ mount だと server.json が ..data へのシンボリックリンクになり、
+            # runtime（BoundedAreaSource）が NOFOLLOW_LINKS で拒否して設定を無効扱いにするため。
+            - {name: server-config, mountPath: /run/server-config/server.json, subPath: server.json, readOnly: true}
       volumes:
         - {name: worlds, emptyDir: {}}
         - {name: scratch, emptyDir: {}}
