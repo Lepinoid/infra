@@ -200,23 +200,4 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           DESIRED: ${{ runner.temp }}/world-desired.json
         shell: bash
-        run: |
-          set -euo pipefail
-          source ci/lib/world-bundle-version.sh
-          source ci/lib/world-desired-state.sh
-          digest=$(jq -er .digest "$DESIRED")
-          version=$(jq -er .version "$DESIRED")
-          sha=$(jq -er .gitCommitSha "$DESIRED")
-          fingerprint=$(jq -er .poolFingerprint "$DESIRED")
-          runtime=$(jq -er .importerSha "$DESIRED")
-          # Commit images, source revision, worlds and compatibility metadata together.
-          world_desired_update "$digest" "$version" "$sha" . "$fingerprint" "$runtime"
-          kubectl kustomize . >/dev/null
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add lepinoid/world-versions.yaml lepinoid/deployment.yaml
-          if [[ -f lepinoid/velocity.yaml ]]; then git add lepinoid/velocity.yaml; fi
-          git add lepinoid/runtime-version.yaml
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "chore(lepinoid): update world bundle to $version"
-          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$PUSH_TOKEN" | base64 -w0)" push "https://github.com/$REPOSITORY.git" HEAD:main
+        run: bash ci/lib/world-bundle-push.sh
