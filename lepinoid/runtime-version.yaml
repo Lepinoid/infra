@@ -3,4 +3,4 @@ kind: ConfigMap
 metadata:
   name: lepinoid-runtime-version
 data:
-  source-sha: "f20b67cf6a966b6db041181ebfc8d1d527e7a494"
+  source-sha: "dbfbf93e03b1d2ef276e15c9c977164700995184"
