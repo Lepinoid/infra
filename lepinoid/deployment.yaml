@@ -29,7 +29,7 @@ spec:
   template:
     metadata:
       annotations:
-        lepinoid.dev/world-bundle-digest: "sha256:54ab3a72d05b5010fc25cfaa17f594818ea17fb53e73987f210bc841d985df46"
+        lepinoid.dev/world-bundle-digest: "sha256:59cd048c54cf85541655f2d429c95e3588faa97f8e87a96de7a50f6157435e42"
       labels:
         app.kubernetes.io/name: lepinoid-runtime-pool
         lepinoid.net/pool: dev
