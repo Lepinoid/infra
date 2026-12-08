@@ -53,7 +53,7 @@ SOPS の Age 秘密鍵は `SOPS_AGE_KEY_CMD` 経由で Bitwarden CLI (`rbw get l
 
 ## Resource Quota
 
-クラスタ側（turtton/infra）で管理される。ARC導入用のクラスタ変更で以下へ拡張する（適用状態は `kubectl -n lepinoid get resourcequota` で確認できる）:
+クラスタ側（turtton/infra）で管理される。値は ARC 導入時に拡張したもので、ARC 撤去後の見直しはクラスタ側で行う（適用状態は `kubectl -n lepinoid get resourcequota` で確認できる）:
 
 | リソース | 上限 |
 |----------|------|
