@@ -4,7 +4,5 @@ resources:
   - sources.yaml
   - controller.yaml
   - runner-serviceaccount.yaml
-  - runners-small.yaml
-  - runners-medium.yaml
   - network-policy.yaml
   - github-app-secret.sops.yaml
