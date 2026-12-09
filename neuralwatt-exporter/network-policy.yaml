@@ -4,7 +4,7 @@
 # クラスタ側（turtton/infra）の base が全 Pod に default-deny を適用し、さらに「同 namespace の全 Pod への egress」
 # （allow-dns-egress）と monitoring の 9090・3100（allow-monitoring-egress）を許可している。標準の NetworkPolicy の許可は
 # 加算されるので、この許可は下の標準の NetworkPolicy では狭められない。狭めるのは CiliumNetworkPolicy の egressDeny
-# （deny は base の許可にも優先する。前例は arc/network-policy.yaml の arc-runner-isolation と dsh-agent/network-policy.yaml）。
+# （deny は base の許可にも優先する。前例は dsh-agent/network-policy.yaml）。
 #
 # ingress は変更しない（policyTypes に Ingress を入れない）。base の許可（monitoring namespace から全 Pod・全ポート）で、
 # Prometheus が 8080 を scrape できる。
@@ -40,7 +40,7 @@ spec:
       ports:
         - {protocol: TCP, port: 443}
 ---
-# 明示的な deny。CIDR の deny がクラスタ内の endpoint に効くかは公式資料で確認できていないため、arc-runner-isolation・
+# 明示的な deny。CIDR の deny がクラスタ内の endpoint に効くかは公式資料で確認できていないため、
 # dsh-agent-egress-deny と同じく toEndpoints・toEntities・toCIDRSet を併用する。
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy

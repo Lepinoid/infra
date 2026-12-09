@@ -3,7 +3,7 @@
 # クラスタ側（turtton/infra）の base が全 Pod に default-deny を適用し、さらに「同 namespace の全 Pod への egress」
 # （allow-dns-egress）と monitoring の 9090・3100（allow-monitoring-egress）を許可している。標準の NetworkPolicy の許可は
 # 加算されるので、この許可は下の標準の NetworkPolicy では狭められない。狭めるのは CiliumNetworkPolicy の egressDeny
-# （deny は base の許可にも優先する。前例は arc/network-policy.yaml の arc-runner-isolation）。
+# （deny は base の許可にも優先する）。
 # D0（2026-11-09）で NetworkPolicy は「強制されている」と確認済み（Cilium 1.20.4）。
 #
 # ingress は定義しない（dsh は 127.0.0.1 で待ち受け、kubectl port-forward は Pod 内の loopback へ届くので Pod の ingress の対象外）。
@@ -46,8 +46,8 @@ spec:
       ports:
         - {protocol: TCP, port: 8083}
 ---
-# 明示的な deny。CIDR の deny がクラスタ内の endpoint に効くかは公式資料で確認できていないため、arc-runner-isolation と
-# 同じく toEndpoints・toEntities・toCIDRSet を併用する。
+# 明示的な deny。CIDR の deny がクラスタ内の endpoint に効くかは公式資料で確認できていないため、
+# toEndpoints・toEntities・toCIDRSet を併用する。
 # runtime の Pod のコンテナポートが増えたら、下の「runtime の 8083 以外の既知のポート」を更新する
 # （現在の宛先は lepinoid/deployment.yaml の ports: 25565・8080・8081・8082・8083）。
 apiVersion: cilium.io/v2
