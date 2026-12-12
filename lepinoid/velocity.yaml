@@ -17,7 +17,7 @@ spec:
   template:
     metadata:
       annotations:
-        lepinoid.dev/world-bundle-digest: "sha256:0e5951d6b1776d3a40c85854e2b08e6b93475db15f258921ac085b4e337e7505"
+        lepinoid.dev/world-bundle-digest: "sha256:d25c5047209ee89d5d56d48381ca8d0fa10a808045d946fa29c303b791aea593"
       labels:
         app.kubernetes.io/name: lepinoid-pool-velocity
         lepinoid.net/pool: dev
