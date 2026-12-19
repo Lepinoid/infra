@@ -29,7 +29,7 @@ spec:
   template:
     metadata:
       annotations:
-        lepinoid.dev/world-bundle-digest: "sha256:cf64cb862b31ea0be9a31707a6db7f2bc164eee6689a7d5f6dd1022b0cb70ce6"
+        lepinoid.dev/world-bundle-digest: "sha256:274a8cf5734ef9fe6f83eda951cd860835ace01e8b9565f3c819105f41df560c"
       labels:
         app.kubernetes.io/name: lepinoid-runtime-pool
         lepinoid.net/pool: dev
@@ -80,7 +80,7 @@ spec:
             - {name: ghcr-pull-secret, mountPath: /var/run/ghcr, readOnly: true}
             - {name: world-sync-work, mountPath: /work}
         - name: select-presence-credentials
-          image: ghcr.io/lepinoid/lepinoid:6f4fd6c
+          image: ghcr.io/lepinoid/lepinoid:dde2410
           imagePullPolicy: IfNotPresent
           command: [/bin/sh, /run/pool/select-credentials.sh]
           securityContext:
@@ -99,7 +99,7 @@ spec:
             - {name: selected-presence-credentials, mountPath: /run/presence}
       containers:
         - name: runtime
-          image: ghcr.io/lepinoid/lepinoid:6f4fd6c
+          image: ghcr.io/lepinoid/lepinoid:dde2410
           imagePullPolicy: IfNotPresent
           command: [/bin/sh, /run/pool/runtime-entrypoint.sh]
           securityContext:
