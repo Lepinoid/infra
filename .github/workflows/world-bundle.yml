@@ -155,13 +155,16 @@ jobs:
           mkdir -p "$imported"
           cd runtime-source
           ./gradlew installDist --max-workers=2
-          for world in terrestrial lv1; do
+          # <Worlds のディレクトリ名>:<importer の --world（runtime の論理名 lv1）>。第1層は Worlds の matintin を lv1 として取り込む。
+          for entry in terrestrial:terrestrial matintin:lv1; do
+            dir=${entry%%:*}
+            world=${entry##*:}
             JAVA_HOME="$JAVA_HOME_25_X64" ./gradlew -p tools/world-import importWorld --max-workers=2 \
               -Dorg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64 \
-              --args="--source $GITHUB_WORKSPACE/worlds/$world --output $imported/$world --world $world"
+              --args="--source $GITHUB_WORKSPACE/worlds/$dir --output $imported/$dir --world $world"
           done
           fingerprint=$(LEPINOID_WORLD_PATH="$imported/terrestrial" \
-            LEPINOID_SECOND_WORLD_PATH="$imported/lv1" \
+            LEPINOID_SECOND_WORLD_PATH="$imported/matintin" \
             LEPINOID_WORLD_SCRATCH="$RUNNER_TEMP/fingerprint-scratch" \
             runtime/bootstrap/build/install/bootstrap/bin/bootstrap world-fingerprint)
           [[ "$fingerprint" =~ ^[0-9a-f]{64}$ ]]
