@@ -11,6 +11,6 @@ data:
       "schemaVersion": 1,
       "worlds": [
         {"name": "terrestrial", "enabled": true},
-        {"name": "lv1", "enabled": true}
+        {"name": "matintin", "enabled": true}
       ]
     }
