@@ -486,7 +486,7 @@ runtime の StatefulSet `lepinoid-runtime-pool` は `OrderedReady` と `RollingU
 
 ```sh
 kubectl -n lepinoid get sts lepinoid-runtime-pool \
-  -o jsonpath='{.status.currentRevision}{"\n"}{.status.updateRevision}{"\n"}{.spec.template.metadata.annotations.lepinoid\.dev/world-bundle-digest}{"\n"}'
+  -o jsonpath='{.metadata.generation}{"\n"}{.status.observedGeneration}{"\n"}{.status.currentRevision}{"\n"}{.status.updateRevision}{"\n"}{.spec.template.spec.containers[?(@.name=="runtime")].image}{"\n"}{.spec.template.metadata.annotations.lepinoid\.dev/world-bundle-digest}{"\n"}'
 kubectl -n lepinoid get pods -l app.kubernetes.io/name=lepinoid-runtime-pool -L controller-revision-hash -o wide
 kubectl -n lepinoid get pod <pod名> \
   -o jsonpath='{.metadata.uid}{"\n"}{.metadata.annotations.lepinoid\.dev/world-bundle-digest}{"\n"}{.spec.containers[?(@.name=="runtime")].image}{"\n"}{.status.containerStatuses[?(@.name=="runtime")].ready}{"\n"}{.status.containerStatuses[?(@.name=="runtime")].restartCount}{"\n"}'
@@ -508,9 +508,9 @@ kubectl -n flux-system get kustomization lepinoid-workloads \
 Pod の削除はクラスタへの書き込みになるため、操作の前に承認を得る。
 
 1. 新しい構成が正しいことを確かめる。`lepinoid/deployment.yaml` と `lepinoid/velocity.yaml` の image、`lepinoid.dev/world-bundle-digest`、`lepinoid/world-versions.yaml` が目的の版と一致し、Pod が失敗した原因が直っていることを確認する。確認できなければ削除せず、修正を先に配備する。
-2. 対象の旧版 Pod を 1 回だけ通常削除する（`kubectl -n lepinoid delete pod <pod名>`）。接続中のプレイヤーは切断されるため、承認時に利用状況も確認する。強制削除（`--force`、`--grace-period=0`）、PVC の削除、繰り返しの削除はしない。PVC `world-edits-lepinoid-runtime-pool-<ordinal>` は world の編集内容を保持するため残す。
+2. 削除の直前に、承認を得た Pod の UID と `controller-revision-hash` が承認時と同じで、まだ `updateRevision` と違うことを確かめる。そのうえで対象の旧版 Pod を 1 回だけ通常削除する（`kubectl --context <対象の context> -n lepinoid delete pod <pod名>`）。接続中のプレイヤーは切断されるため、承認時に利用状況も確認する。強制削除（`--force`、`--grace-period=0`）、PVC の削除、繰り返しの削除はしない。PVC `world-edits-lepinoid-runtime-pool-<ordinal>` は world の編集内容を保持するため残す。
 3. 削除後、新しい UID の Pod ができ、`controller-revision-hash` が `updateRevision` と一致し、Ready になり、image と digest が目的の値であることを確認する。全台が Ready になったことも確認する。
-4. 再び失敗したら、追加で削除しない。Pod の events と `kubectl logs --previous` で原因を調べる。
+4. 再び失敗したら、追加で削除しない。Pod の events と `kubectl -n lepinoid logs <pod名> -c runtime --previous` で原因を調べる。initContainer（`world-sync` または `select-presence-credentials`）が失敗しているときは、`-c` にその名前を指定する。
 
 #### 更新方式を変えない理由
 
