@@ -5,6 +5,6 @@
     "name": "plugin-versions"
   },
   "data": {
-    "desired.json": "{\"schemaVersion\":1,\"version\":\"2027.01.01-1.21.8-8eb56\",\"ociRepository\":\"ghcr.io/lepinoid/lepinoid-tools\",\"digest\":\"sha256:6857808c47f9bf8ed70315f643c4cd5a3a78a92f4aafe96784aed20d5d52e3e5\",\"pluginCommitSha\":\"8eb5676b4bf5021201160040846f0d800c033052\",\"lepinoidToolsSha256\":\"0b3e68041439f8a9e17b491db82e811dfd371150a69583ef3f90ef84b47a3eef\",\"multiverseSha256\":\"792252b6bbcf17c94ab8385e595281c830d7a40c946aea1832d8a010702bb630\",\"multiverseVersion\":\"5.8.2\",\"supportedMinecraft\":[\"1.21.8\"]}"
+    "desired.json": "{\"schemaVersion\":1,\"version\":\"2027.01.02-1.21.8-f2e30\",\"ociRepository\":\"ghcr.io/lepinoid/lepinoid-tools\",\"digest\":\"sha256:b0fdc22ae57cfe45d3588d820fccb108e85b6f7554887bf0dd7658c176775bad\",\"pluginCommitSha\":\"f2e307c420a627b5ffcc1f2aa9f73ef7b443de17\",\"lepinoidToolsSha256\":\"997dbe16da16f25fd5738cc35df4f3db007f8e6ebd45efc13e79ded9a8820366\",\"multiverseSha256\":\"792252b6bbcf17c94ab8385e595281c830d7a40c946aea1832d8a010702bb630\",\"multiverseVersion\":\"5.8.2\",\"supportedMinecraft\":[\"1.21.8\"]}"
   }
 }
