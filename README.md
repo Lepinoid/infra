@@ -85,7 +85,7 @@ kubeconform は Kubernetes のスキーマを GitHub から取得するため、
 
 `lepinoid` Service の Tailscale hostname `lepinoid-dev` を入口に、Online 認証の Velocity が Minestom runtime の pool へ振り分ける。runtime は 1 台以上、最大 3 台で、各台の定員は 8 人・描画距離は 8 chunk。この値は小人数向け dev 設定であり、24 人での性能保証を示すものではない。
 
-`lepinoid/runtime-version.yaml` に採用した runtime image の版を記録し、`lepinoid/deployment.yaml` の本体・認証情報選択 initContainer と `lepinoid/velocity.yaml` の proxy image を同じ版に揃える。runtime 更新は StatefulSet の RollingUpdate で反映するため、更新対象の接続中プレイヤーは再接続が必要になる場合がある。自動増減の replicas は Velocity が管理する。
+`lepinoid/runtime-version.yaml` に採用した runtime image の版を記録し、`lepinoid/deployment.yaml` の本体・認証情報選択 initContainer と `lepinoid/velocity.yaml` の proxy image を同じ版に揃える。runtime 更新は StatefulSet の RollingUpdate で反映するため、更新対象の接続中プレイヤーは再接続が必要になる場合がある。自動増減の replicas は Velocity が管理する。新しい版の Pod が Ready にならず入れ替えが止まった場合は、[入れ替えが停滞したとき](#入れ替えが停滞したとき)を参照する。
 
 app の main で両 image の公開が完了すると `runtime-image-update` が届く。`update-lepinoid.yml` は公開済みの組を確認し、`world-bundle.yml` に渡す。world の準備が完了した後で、image・world・fingerprintを一つの commit で切り替える。手動更新は `update-lepinoid.yml` の `source_sha` に公開済み app commit の完全な SHA を指定する。
 
@@ -468,5 +468,61 @@ bundle の digest と pool fingerprint は `lepinoid/world-versions.yaml` に記
 ### 失敗時の挙動
 
 runtime 用の bundle 検証・展開に失敗した場合は initContainer が失敗し、ゲーム本体を起動しない。digest と import 済みワールドを修正して再配備する。
+
+### 入れ替えが停滞したとき
+
+runtime の StatefulSet `lepinoid-runtime-pool` は `OrderedReady` と `RollingUpdate` で更新する。新しい版の Pod が Ready にならないと後続の入れ替えが止まり、旧版の Pod が残る。Flux の適用が成功していても、この状態は自動では直らない。
+
+#### 見分け方
+
+主条件は、非 Ready の Pod の `controller-revision-hash` が StatefulSet の `updateRevision` と違うまま残っていることとする。`currentRevision` と `updateRevision` の一致だけに頼らない。壊れた版から元の template に完全に戻したあとは両者が一致するが、壊れた Pod は残るため。
+
+確認する項目は次のとおり。
+
+- StatefulSet: `status.currentRevision`、`status.updateRevision`、`status.observedGeneration`、`spec.template` の runtime image と annotation `lepinoid.dev/world-bundle-digest`
+- Pod: runtime コンテナの image と annotation、label `controller-revision-hash`、Ready、UID、再起動数
+
+読み取りのコマンド例（対象クラスタの context を指定して実行する）:
+
+```sh
+kubectl -n lepinoid get sts lepinoid-runtime-pool \
+  -o jsonpath='{.status.currentRevision}{"\n"}{.status.updateRevision}{"\n"}{.spec.template.metadata.annotations.lepinoid\.dev/world-bundle-digest}{"\n"}'
+kubectl -n lepinoid get pods -l app.kubernetes.io/name=lepinoid-runtime-pool -L controller-revision-hash -o wide
+kubectl -n lepinoid get pod <pod名> \
+  -o jsonpath='{.metadata.uid}{"\n"}{.metadata.annotations.lepinoid\.dev/world-bundle-digest}{"\n"}{.spec.containers[?(@.name=="runtime")].image}{"\n"}{.status.containerStatuses[?(@.name=="runtime")].ready}{"\n"}{.status.containerStatuses[?(@.name=="runtime")].restartCount}{"\n"}'
+```
+
+#### 気づき方
+
+配備の commit が main に入ったあと、Flux の `lepinoid-workloads` の `status.lastAppliedRevision` が目的の commit に届く。そこから 10 分（運用上の目安。実測に基づく閾値ではない）たっても、上の主条件に当たる旧版の Pod が残ったままなら停滞を疑う。
+
+`lepinoid-workloads` は `wait` と `healthChecks` を指定していないため、Flux の適用成功だけでは Pod の Ready を判定できない。
+
+```sh
+kubectl -n flux-system get kustomization lepinoid-workloads \
+  -o jsonpath='{.status.lastAppliedRevision}{"\n"}'
+```
+
+#### 復旧手順
+
+Pod の削除はクラスタへの書き込みになるため、操作の前に承認を得る。
+
+1. 新しい構成が正しいことを確かめる。`lepinoid/deployment.yaml` と `lepinoid/velocity.yaml` の image、`lepinoid.dev/world-bundle-digest`、`lepinoid/world-versions.yaml` が目的の版と一致し、Pod が失敗した原因が直っていることを確認する。確認できなければ削除せず、修正を先に配備する。
+2. 対象の旧版 Pod を 1 回だけ通常削除する（`kubectl -n lepinoid delete pod <pod名>`）。接続中のプレイヤーは切断されるため、承認時に利用状況も確認する。強制削除（`--force`、`--grace-period=0`）、PVC の削除、繰り返しの削除はしない。PVC `world-edits-lepinoid-runtime-pool-<ordinal>` は world の編集内容を保持するため残す。
+3. 削除後、新しい UID の Pod ができ、`controller-revision-hash` が `updateRevision` と一致し、Ready になり、image と digest が目的の値であることを確認する。全台が Ready になったことも確認する。
+4. 再び失敗したら、追加で削除しない。Pod の events と `kubectl logs --previous` で原因を調べる。
+
+#### 更新方式を変えない理由
+
+2027-01-02 に、dev と同じ Kubernetes v1.35.0 の kind で、テスト用の StatefulSet を使って検証した。要点は次のとおり。
+
+- `Parallel` にしても停滞は防げない。v1.35 の `maxUnavailable` の既定は 1 で、非 Ready の Pod があると更新は止まる。
+- `podManagementPolicy` は作成後に変更できない。切り替えには StatefulSet の作り直しが要る。
+- Velocity は初回に保持した StatefulSet の UID を照合するため、作り直すと proxy の再初期化が要る。
+- `maxUnavailable` を上げると、正常な更新でも複数台が同時に止まることを許す。
+
+壊れた版を元に戻したあとも、壊れた Pod の削除が要る点は Kubernetes 公式の [Forced rollback](https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/#forced-rollback) に記載がある。
+
+検証の詳細は [Lepinoid/infra#121](https://github.com/Lepinoid/infra/issues/121) のコメントにまとめている。
 
 詳細なセットアップ手順は [BOOTSTRAP.md](BOOTSTRAP.md) を参照。
